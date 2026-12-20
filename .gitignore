@@ -1,0 +1,22 @@
+# Packaged builds
+*.crx
+*.pem
+*.zip
+dist/
+build/
+
+# OS / editor junk
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.swp
+
+# Logs and env
+*.log
+.env
+.env.*
+
+# Node (if tooling is added later)
+node_modules/

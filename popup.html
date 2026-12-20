@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Reddit Popup Blocker</title>
+  <style>
+    :root { color-scheme: light dark; --accent: #dc141e; --muted: #888; --line: rgba(128,128,128,.25); }
+    body { margin: 0; width: 460px; font: 13px/1.4 system-ui, "Segoe UI", sans-serif; }
+    header { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-bottom: 1px solid var(--line); }
+    header img { width: 28px; height: 28px; }
+    header h1 { font-size: 14px; margin: 0; flex: 1; }
+    .stats { color: var(--muted); font-size: 12px; }
+    .stats b { color: var(--accent); font-variant-numeric: tabular-nums; }
+    .wrap { max-height: 420px; overflow-y: auto; }
+    table { width: 100%; border-collapse: collapse; }
+    th { position: sticky; top: 0; background: Canvas; text-align: left; font-size: 11px; text-transform: uppercase;
+         letter-spacing: .04em; color: var(--muted); padding: 8px 14px; border-bottom: 1px solid var(--line); }
+    td { padding: 8px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    td.time { white-space: nowrap; font-variant-numeric: tabular-nums; }
+    td.time small { display: block; color: var(--muted); }
+    .what { font-weight: 600; }
+    .page { color: var(--muted); font-size: 11px; word-break: break-all; }
+    details { margin-top: 4px; }
+    summary { cursor: pointer; color: var(--muted); font-size: 11px; }
+    code { display: block; font-size: 10.5px; margin-top: 4px; padding: 4px 6px; border-radius: 4px;
+           background: rgba(128,128,128,.12); word-break: break-all; }
+    .empty { padding: 28px 14px; text-align: center; color: var(--muted); }
+    footer { display: flex; justify-content: flex-end; padding: 8px 14px; border-top: 1px solid var(--line); }
+    button { font: inherit; padding: 4px 12px; border-radius: 6px; border: 1px solid var(--line); background: transparent; cursor: pointer; }
+    button:hover { border-color: var(--accent); color: var(--accent); }
+  </style>
+</head>
+<body>
+  <header>
+    <img src="icons/icon48.png" alt="">
+    <h1>Reddit Popup Blocker</h1>
+    <div class="stats">Total blocked: <b id="total">0</b></div>
+  </header>
+  <div class="wrap">
+    <table>
+      <thead><tr><th>Time</th><th>Blocked</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <div id="empty" class="empty" hidden>Nothing blocked yet. Go browse Reddit in peace.</div>
+  </div>
+  <footer><button id="clear">Clear list</button></footer>
+  <script src="popup.js"></script>
+</body>
+</html>
