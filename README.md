@@ -69,5 +69,7 @@ If Reddit changes its markup and a popup gets through, find the element in DevTo
 ## Caveats
 
 - Reddit changes its frontend often, so selectors can break.
-- Forcing shadow roots open changes how the page's web components behave. It hasn't caused problems on Reddit so far, but it is a deliberate override.
+- Forcing shadow roots open changes how the page's web components behave. This is deliberate, but it could cause side effects.
 - The text-matching fallback could in theory remove an unrelated fixed overlay that mentions logging in.
+
+This is an unofficial project and isn't affiliated with or endorsed by Reddit.
