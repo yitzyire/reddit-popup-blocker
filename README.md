@@ -1,5 +1,7 @@
 # Reddit Sign-in Popup Blocker
 
+![The toolbar popup, listing blocked Google sign-in prompts and sign-up popups with a total count](docs/screenshot.png)
+
 <img src="icons/icon128.png" alt="" width="64" align="right">
 
 A small Chrome extension (Manifest V3) that removes Reddit's sign-in and sign-up nag popups, plus Google One Tap prompts, while you browse reddit.com logged out. The toolbar icon shows how many it blocked, and clicking it lists what was removed.
