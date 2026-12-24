@@ -54,9 +54,22 @@ document.getElementById("clear").addEventListener("click", async () => {
   setTimeout(load, 150);
 });
 
+// On/off switch. content.js and background.js react to the stored value.
+const toggle = document.getElementById("enabled");
+
+async function loadEnabled() {
+  const { enabled } = await chrome.storage.local.get({ enabled: true });
+  toggle.checked = enabled;
+  document.getElementById("off-note").hidden = enabled;
+}
+
+toggle.addEventListener("change", () => chrome.storage.local.set({ enabled: toggle.checked }));
+
 // Refresh live if something is blocked while the popup is open.
 chrome.storage.onChanged.addListener((changes, area) => {
   if (area === "local" && (changes.blockLog || changes.total)) load();
+  if (area === "local" && changes.enabled) loadEnabled();
 });
 
 load();
+loadEnabled();

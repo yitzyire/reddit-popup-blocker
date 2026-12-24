@@ -30,6 +30,10 @@
 
   const removed = new WeakSet();
 
+  // On/off switch in the toolbar popup. Stays false until the saved setting is read,
+  // so nothing is removed while the blocker is switched off.
+  let enabled = false;
+
   function describe(el) {
     const attrs = [...el.attributes].map((a) => `${a.name}="${a.value.slice(0, 60)}"`).join(" ");
     return `<${el.tagName.toLowerCase()} ${attrs}>`;
@@ -166,6 +170,7 @@
   }
 
   function scan() {
+    if (!enabled) return;
     for (const root of allRoots()) {
       for (const sel of MARKER_SELECTORS) {
         root.querySelectorAll(sel).forEach((marker) => {
@@ -200,6 +205,18 @@
     }).observe({ type: "resource", buffered: true });
   } catch {}
 
+  chrome.storage.local.get({ enabled: true }).then((s) => {
+    enabled = s.enabled;
+    log(enabled ? "Active on" : "Switched off on", location.hostname);
+    scan();
+  });
+  chrome.storage.onChanged.addListener((changes, area) => {
+    if (area !== "local" || !changes.enabled) return;
+    enabled = changes.enabled.newValue !== false;
+    log(enabled ? "Switched on" : "Switched off");
+    scan();
+  });
+
   let pending = false;
   const schedule = () => {
     if (pending) return;
@@ -221,5 +238,4 @@
   // The observer above can't see changes inside shadow roots, where Reddit builds
   // this popup, so also re-scan every second.
   setInterval(scan, 1000);
-  log("Active on", location.hostname);
 })();

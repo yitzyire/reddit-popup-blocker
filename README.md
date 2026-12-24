@@ -16,7 +16,7 @@ A small Chrome extension (Manifest V3) that removes Reddit's sign-in and sign-up
 
 When it removes a popup, it also gives the page back: it closes open dialogs, removes the `inert` lock that makes the page unclickable, and turns scrolling back on.
 
-It leaves the site header and navigation alone, so Reddit's normal "Log In" button still works.
+It leaves the site header and navigation alone, but it can't tell a login window you opened yourself from a nag popup. To log in to Reddit, switch blocking off first (see below).
 
 ## Install
 
@@ -34,6 +34,7 @@ To update, pull the latest changes and click the reload button on the extension'
 
 - **Badge:** the number on the icon is how many popups were blocked on the current page. It resets when the page loads again.
 - **Popup:** click the icon for a table of blocked popups: time, page and type. Expand a row to see the exact elements removed. **Clear list** resets the list and the all-time total.
+- **Logging in:** click the icon and turn off the **Blocking** switch. The badge shows `OFF`. Log in, then turn it back on. If the login window doesn't open, refresh the page.
 - **Console:** open DevTools (F12) on Reddit and filter for `[PopupBlocker]`. Every removal is logged with the element, along with sign-in scripts the page loaded (Google, Apple, `/login`, `/auth`).
 
 ## How it works
@@ -48,7 +49,7 @@ To update, pull the latest changes and click the reload button on the extension'
 
 ### Permissions
 
-- `storage`, to keep the counts and the block list.
+- `storage`, to keep the counts, the block list and the on/off setting.
 - Content scripts run only on `https://*.reddit.com/*`.
 
 Nothing is sent anywhere; all data stays in your browser.

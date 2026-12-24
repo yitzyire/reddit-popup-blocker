@@ -4,25 +4,40 @@
 
 const MAX_LOG = 200;
 
-chrome.action.setBadgeBackgroundColor({ color: "#DC141E" });
 chrome.action.setBadgeTextColor?.({ color: "#FFFFFF" });
 
 async function getState() {
   const { tabCounts = {} } = await chrome.storage.session.get("tabCounts");
-  const { total = 0, blockLog = [] } = await chrome.storage.local.get(["total", "blockLog"]);
-  return { tabCounts, total, blockLog };
+  const { total = 0, blockLog = [], enabled = true } = await chrome.storage.local.get(["total", "blockLog", "enabled"]);
+  return { tabCounts, total, blockLog, enabled };
 }
 
-async function render(tabId, count, total) {
-  await chrome.action.setBadgeText({ tabId, text: count ? (count > 999 ? "999+" : String(count)) : "" });
+async function render(tabId, count, total, enabled) {
+  const countText = count ? (count > 999 ? "999+" : String(count)) : "";
+  await chrome.action.setBadgeText({ tabId, text: enabled ? countText : "OFF" });
   await chrome.action.setTitle({
     tabId,
-    title: `Reddit Popup Blocker\nBlocked on this page: ${count}\nBlocked all time: ${total}\nClick for the block list`,
+    title: `Reddit Popup Blocker${enabled ? "" : " (off)"}\nBlocked on this page: ${count}\nBlocked all time: ${total}\nClick for the block list`,
   });
+}
+
+async function renderAll() {
+  const s = await getState();
+  await chrome.action.setBadgeBackgroundColor({ color: s.enabled ? "#DC141E" : "#666666" });
+  for (const t of await chrome.tabs.query({})) {
+    await render(t.id, s.tabCounts[t.id] || 0, s.total, s.enabled).catch(() => {}); // tab may have closed
+  }
 }
 
 let queue = Promise.resolve();
 const serial = (fn) => (queue = queue.then(fn).catch((e) => console.error(e)));
+
+serial(renderAll);
+
+// On/off switch in the popup.
+chrome.storage.onChanged.addListener((changes, area) => {
+  if (area === "local" && changes.enabled) serial(renderAll);
+});
 
 chrome.runtime.onMessage.addListener((msg, sender) => {
   if (msg?.type !== "popup-blocked" || !sender.tab) return;
@@ -44,7 +59,7 @@ chrome.runtime.onMessage.addListener((msg, sender) => {
 
     await chrome.storage.session.set({ tabCounts: s.tabCounts });
     await chrome.storage.local.set({ total: s.total, blockLog: s.blockLog });
-    await render(tabId, s.tabCounts[tabId] || 0, s.total);
+    await render(tabId, s.tabCounts[tabId] || 0, s.total, s.enabled);
   });
 });
 
@@ -55,7 +70,7 @@ chrome.tabs.onUpdated.addListener((tabId, info) => {
     const s = await getState();
     delete s.tabCounts[tabId];
     await chrome.storage.session.set({ tabCounts: s.tabCounts });
-    await render(tabId, 0, s.total);
+    await render(tabId, 0, s.total, s.enabled);
   });
 });
 
@@ -73,7 +88,6 @@ chrome.runtime.onMessage.addListener((msg) => {
   serial(async () => {
     await chrome.storage.local.set({ blockLog: [], total: 0 });
     await chrome.storage.session.set({ tabCounts: {} });
-    const tabs = await chrome.tabs.query({});
-    for (const t of tabs) await chrome.action.setBadgeText({ tabId: t.id, text: "" }).catch(() => {});
+    await renderAll();
   });
 });

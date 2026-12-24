@@ -11,6 +11,15 @@
     header h1 { font-size: 14px; margin: 0; flex: 1; }
     .stats { color: var(--muted); font-size: 12px; }
     .stats b { color: var(--accent); font-variant-numeric: tabular-nums; }
+    .switch { display: flex; align-items: center; gap: 6px; cursor: pointer; font-size: 12px; }
+    .switch input { appearance: none; width: 32px; height: 18px; margin: 0; border-radius: 9px; background: #888;
+                    position: relative; cursor: pointer; transition: background .15s; }
+    .switch input::before { content: ""; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px;
+                            border-radius: 50%; background: #fff; transition: transform .15s; }
+    .switch input:checked { background: var(--accent); }
+    .switch input:checked::before { transform: translateX(14px); }
+    .switch input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .off-note { padding: 8px 14px; font-size: 12px; background: rgba(128,128,128,.12); border-bottom: 1px solid var(--line); }
     .wrap { max-height: 420px; overflow-y: auto; }
     table { width: 100%; border-collapse: collapse; }
     th { position: sticky; top: 0; background: Canvas; text-align: left; font-size: 11px; text-transform: uppercase;
@@ -35,7 +44,9 @@
     <img src="icons/icon48.png" alt="">
     <h1>Reddit Popup Blocker</h1>
     <div class="stats">Total blocked: <b id="total">0</b></div>
+    <label class="switch"><input type="checkbox" role="switch" id="enabled" checked>Blocking</label>
   </header>
+  <div id="off-note" class="off-note" hidden>Blocking is off, so you can log in. Refresh Reddit if the login window doesn't open.</div>
   <div class="wrap">
     <table>
       <thead><tr><th>Time</th><th>Blocked</th></tr></thead>
