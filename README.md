@@ -22,13 +22,13 @@ It leaves the site header and navigation alone, but it can't tell a login window
 
 The extension isn't on the Chrome Web Store, so you load it unpacked:
 
-1. Clone or download this repository.
+1. Download the zip from the [Releases](../../releases) page and extract it to a folder you'll keep, or clone this repository.
 2. Open `chrome://extensions` (or `edge://extensions`, `brave://extensions`).
 3. Turn on **Developer mode**.
-4. Click **Load unpacked** and pick the repository folder.
+4. Click **Load unpacked** and pick the extracted (or cloned) folder.
 5. Pin the extension so you can see its badge.
 
-To update, pull the latest changes and click the reload button on the extension's card.
+To update, replace the files with the new release (or pull the latest changes) and click the reload button on the extension's card.
 
 ## Using it
 
@@ -63,6 +63,8 @@ To regenerate the icons:
 ```powershell
 powershell -ExecutionPolicy Bypass -File tools\make-icons.ps1
 ```
+
+**Releases:** set `version` in `manifest.json`, commit, then push a matching tag like `v1.3.0`. That runs `.github/workflows/release.yml`, which checks the version and scripts and publishes the zipped extension. The workflow can also be run by hand with an existing tag.
 
 If Reddit changes its markup and a popup gets through, find the element in DevTools and add its selector to `KNOWN_SELECTORS` (or `MARKER_SELECTORS`) in `content.js`.
 

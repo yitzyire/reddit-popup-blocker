@@ -1,0 +1,82 @@
+name: Release Extension Zip
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Existing tag to create or update the release for, for example v1.3.0"
+        required: true
+      prerelease:
+        description: "Mark the GitHub release as a prerelease"
+        required: false
+        default: false
+        type: boolean
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+
+    env:
+      TAG: ${{ inputs.tag || github.ref_name }}
+      PRERELEASE: ${{ inputs.prerelease || false }}
+
+    steps:
+      - name: Check out the tag
+        uses: actions/checkout@v7
+        with:
+          ref: refs/tags/${{ inputs.tag || github.ref_name }}
+
+      - name: Check version and scripts
+        run: |
+          version="$(jq -r .version manifest.json)"
+          if [ "$TAG" != "v$version" ]; then
+            echo "::error::Tag $TAG does not match manifest.json version $version"
+            exit 1
+          fi
+          for f in *.js; do node --check "$f"; done
+
+      - name: Create zip asset
+        run: |
+          asset="$RUNNER_TEMP/reddit-popup-blocker-$TAG.zip"
+          git archive --format=zip -o "$asset" HEAD \
+            manifest.json background.js content.js open-shadows.js popup.html popup.js icons README.md
+          unzip -l "$asset"
+          echo "ASSET=$asset" >> "$GITHUB_ENV"
+
+      - name: Create or update GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cat > "$RUNNER_TEMP/notes.md" <<NOTES
+          Chrome extension (Manifest V3) that removes Reddit's sign-in and sign-up popups.
+
+          ## Features
+
+          - Removes Reddit's sign-up and login popups, "Open in app" promos and Google One Tap prompts
+          - Restores scrolling and clicking after a popup is removed
+          - Shows the number of blocked popups on the toolbar icon, with a list of what was removed
+          - On/off switch in the toolbar popup, so you can log in when you want to
+
+          ## Install
+
+          1. Download \`reddit-popup-blocker-$TAG.zip\` below and extract it to a folder you'll keep.
+          2. Open \`chrome://extensions\` (or \`edge://extensions\`, \`brave://extensions\`).
+          3. Turn on **Developer mode**.
+          4. Click **Load unpacked** and pick the extracted folder.
+
+          This is an unofficial project and isn't affiliated with or endorsed by Reddit.
+          NOTES
+
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            gh release upload "$TAG" "$ASSET" --clobber
+          else
+            args=(--verify-tag --title "Reddit Popup Blocker $TAG" --notes-file "$RUNNER_TEMP/notes.md")
+            if [ "$PRERELEASE" = "true" ]; then args+=(--prerelease); fi
+            gh release create "$TAG" "$ASSET" "${args[@]}"
+          fi
